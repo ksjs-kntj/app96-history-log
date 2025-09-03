@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>app96-history-log</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f0f9f6;
+      --card:#ffffff;
+      --ink:#22423a;
+      --accent:#46a68c;
+      --accent-700:#3a8d76;
+      --ok-bg:#e6f9f0;
+      --ok-ink:#276a52;
+      --err-bg:#ffe8e8;
+      --err-ink:#a4161a;
+      --ring:#cde7df;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      margin:0; padding:40px;
+      display:flex; justify-content:center; align-items:flex-start; min-height:100vh;
+      color:var(--ink);
+    }
+    .card{
+      width:min(640px, 92vw);
+      background: var(--card);
+      border-radius:18px;
+      padding:24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.08);
+      border:1px solid var(--ring);
+    }
+    h1{font-size:20px; margin:0 0 6px; text-align:center;}
+    .desc{font-size:13px; color:#5b6d66; text-align:center; margin:0 0 18px}
+    .row{display:grid; gap:10px; margin:14px 0}
+    input,button{font-size:14px; border-radius:10px}
+    input{
+      padding:12px 14px; border:1px solid #d5e6e1; width:100%;
+    }
+    button{
+      padding:12px; border:none; background:var(--accent); color:#fff; font-weight:700;
+      cursor:pointer;
+    }
+    .message-box{
+      margin-top:12px; padding:12px; border-radius:10px; font-weight:700; text-align:center;
+    }
+    .success{ background:var(--ok-bg); color:var(--ok-ink);}
+    .error-box{ background:var(--err-bg); color:var(--err-ink); padding:10px 14px; border-radius:10px; margin-top:12px;}
+    .subhead{margin-top:18px; font-size:14px; font-weight:800;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>app96-history-log ✨</h1>
+    <p class="desc">入力チェック後、成功したデータを履歴に残します。</p>
+
+    <div class="row">
+      <input id="nameInput" type="text" placeholder="名前を入力" />
+      <input id="ageInput" type="text" placeholder="年齢を入力（数値）" />
+      <button id="btn">実行</button>
+    </div>
+
+    <!-- 成功メッセージ -->
+    <div id="success" class="message-box success" style="display:none;"></div>
+
+    <!-- エラー一覧 -->
+    <ul id="errorList" class="error-box" style="display:none;"></ul>
+
+    <!-- 履歴 -->
+    <div class="subhead">履歴 📜</div>
+    <ul id="historyList"></ul>
+  </div>
+
+  <script>
+    // ==================================================
+    // app96-history-log / script (HINTS ONLY)
+    // ==================================================
+    // 1) DOM参照を定義する
+    const nameInputEl = document.getElementById('nameInput');
+    const ageInputEl = document.getElementById('ageInput');
+    const btnEl = document.getElementById('btn');
+    const successEl = document.getElementById('success');
+    const errorListEl = document.getElementById('errorList');
+    const historyListEl = document.getElementById('historyList');
+
+    // 2) checkFunc を定義する
+    const checkFunc = (checkNameValue, checkAgeValue) => {
+      const errorsArray = [];
+
+      //    - 名前が空なら push
+      if (checkNameValue === '') {
+        errorsArray.push("⚠️ 名前が空欄！！");
+      }
+      //    - 年齢が空なら push
+      if (checkAgeValue === '') {
+        errorsArray.push("⚠️ 年齢が空欄！！");
+      }
+      //    - 年齢が数値でなければ push
+      if (isNaN(Number(checkAgeValue))) {
+        errorsArray.push("⚠️ 年齢は数値で！！");
+      }
+      //    - return errors
+      return errorsArray;
+    };
+
+    // 3) mainFunc を定義する
+    const mainFunc = () => {
+      //    - 入力値を取得
+      const nameInputValue = nameInputEl.value;
+      const ageInputValue = ageInputEl.value;
+
+      //    - checkFunc を呼ぶ
+      const errorValue = checkFunc(nameInputValue, ageInputValue);
+      
+      //    - 表示をリセット（successEl, errorListEl）
+      successEl.style.display = "none";
+      successEl.innerHTML = "";
+      errorListEl.style.display = "none";
+      errorListEl.innerHTML = "";
+
+      //    - if (errors.length > 0) → ul に li を追加
+      if (errorValue.length > 0) {
+        errorListEl.style.display = "block";
+        errorValue.forEach((errorTextValue) => { // 1件ぶんのエラーテキスト
+          const liItemValue = document.createElement('li');
+          liItemValue.textContent = errorTextValue;
+          errorListEl.appendChild(liItemValue);
+        });
+      } else {
+        //    - else → 成功メッセージ表示 + 履歴に li を追加
+        successEl.style.display = "block";
+        successEl.textContent = `👩👦${nameInputValue}さんは、🔢${ageInputValue}歳です。`;
+
+        // 成功したデータを li にして履歴リストへ追加する
+        const historyLiValue = document.createElement('li');
+        historyLiValue.textContent = `👩👦${nameInputValue}さんは、🔢${ageInputValue}歳です。`;
+        historyListEl.appendChild(historyLiValue);
+      }
+    };
+    //
+    // 4) イベント登録
+    //    - btnEl に mainFunc を割り当て
+    btnEl.addEventListener('click', () => {
+      mainFunc();
+    });
+  </script>
+</body>
+</html>
